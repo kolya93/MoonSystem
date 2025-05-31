@@ -15,11 +15,31 @@ class Executable {
 public:
 	string name;
 	vector<string> permissions;
+	bool monitor;
+	bool camera;
+	bool microphone;
+	bool speaker;
+	bool headphonejack;
+	bool keyboard;
+	bool trackpad;
+	bool network;
+	bool gps;
 };
 
 string rootPath;
 string cwd;
 vector<Executable*> executables;
+
+bool monitor = true;
+bool camera = true;
+bool microphone = true;
+bool speaker = true;
+bool headphonejack = true;
+bool keyboard = true;
+bool trackpad = true;
+bool network = true;
+bool gps = true;
+
 
 
 
@@ -398,6 +418,12 @@ void executeDISABLE(vector<string>& args) {
 		return;
 	}
 
+	if (args[1] == "monitor") {
+		cout << "disabling monitor" << endl;
+		monitor = false;
+		return;
+	}
+
 	if (args[1] != "monitor" && args[1] != "camera" && args[1] != "microphone" && args[1] != "speaker" && args[1] != "headphonejack" && args[1] != "keyboard" && args[1] != "trackpad" && args[1] != "network" && args[1] != "gps") {
 		cout << args[1] << " is not a known peripheral" << endl;
 		return;
@@ -502,18 +528,55 @@ void executeCLEARPERMS(vector<string>& args) {
 
 
 //Alec
+// `enable [peripheral]` where peripheral is one of: "monitor", "camera", "microphone", "speaker", "headphonejack", "keyboard", "trackpad", "network", "gps"
 void executeENABLE(vector<string>& args) {
-
+	if (args[1] == "monitor") {
+		cout << "monitor enabled" << endl;
+		monitor = true;
+		return;
+	}
+	// fill in all the other cases
 }
 
 //Jospeh
-void executeINSERTED(vector<string>& args) {
-	
+void executeINSERTING(vector<string>& args) {
+	//`inserting textEditor.exe`
+
+	string exeName = args[1];
+
+	for (int i=0; i<executables.size(); ++i) {
+		if (exeName == executables[i]->name) {
+			cout << "valid executable being inserted" << endl;
+
+		}
+
+	}
+
+	cout << "not a known executable" << endl;
+
 }
 
 //Niko and Nirav
 void executeSETPPERMS(vector<string>& args) {
+	if (args.size() != 3) {
+		cout << "usage error" << endl;
+		return;
+	}
 
+	//we expect args[1] to be the executable name, and args[2] to be the permissions
+	string exeName = args[1];
+	string permissionsString = args[2];
+
+	//permissionsString should be "mouse,network,microphone,..."
+
+	vector<string> permissions = splitStringByChar(permissionsString, ',');
+
+
+	for (int i=0; i<executables.size(); ++i) {
+		if (executables[i]->name = exeName) {
+
+		}
+	}
 }
 
 
@@ -610,8 +673,8 @@ void parseCommand(const string& command) {
 		return;
 	}
 
-	if (args[0] == "inserted") {
-		executeINSERTED(args);
+	if (args[0] == "inserting") {
+		executeINSERTING(args);
 		return;
 	}
 
@@ -622,6 +685,17 @@ void parseCommand(const string& command) {
 
 int main() {
 	string command;
+
+	Executable textEditor = new Executable();
+	textEditor.name = "textEditor.exe";
+
+
+	Executable tetris = new Executable();
+	tetris.name = "tetris.exe";
+
+	executables.push_back(&textEditor);
+	executables.push_back(&tetris);
+
 
 	cout << "Welcome to the shell module." << endl;
 	cout << "type `help` for a list of supported commands" << endl;
