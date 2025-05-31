@@ -14,7 +14,7 @@ namespace fs = std::filesystem;
 class Executable {
 public:
 	string name;
-	vector<string> confinedFiles;
+	vector<string> permissions;
 };
 
 string rootPath;
@@ -23,8 +23,7 @@ vector<Executable*> executables;
 
 
 
-
-
+//this function sets `cwd` to the current working directory, starting from /home.dir
 void updateCWD() {
 	cwd = std::filesystem::current_path().string();
 
@@ -35,13 +34,14 @@ void updateCWD() {
 	cwd = dir;
 }
 
-
+//this function just splits `command` into a vector `splitCommand` containing all the substrings of `command` separated by a space. So if `command` = "hello world", splitCommand will be {"hello", "world"}
+//if `command` has spaces at the start or end then it'll print an error and do nothing
 void split(const string& command, vector<string>& splitCommand) {
 	string temp;
 
 	//shave
 	if (command[0] == ' ' || command[command.size() - 1] == ' ') {
-		cout << "No spaces at the start or  end of command allowed." << endl;
+		cout << "No spaces at the start or end of command allowed." << endl;
 		return;
 	}
 
@@ -66,6 +66,7 @@ void split(const string& command, vector<string>& splitCommand) {
 }
 
 
+//this functions splits `str` into a vector containing all substrings of `str` separated by the character `c`. So if `str` = "hello-world" and `c` = "-" then it'll return the vector {"hello", "world"}
 vector<string> splitStringByChar(const string& str, char c) {
     vector<string> result;
     stringstream ss(str);
@@ -79,7 +80,7 @@ vector<string> splitStringByChar(const string& str, char c) {
     return result;
 }
 
-
+//returns true if s contains "/", false otherwise
 bool hasSlash(string& s) {
 	for (size_t i=0; i<s.size(); ++i) {
 		if (s[i] == '/')
@@ -88,11 +89,12 @@ bool hasSlash(string& s) {
 	return false;
 }
 
+//returns true if s contains "..", false otherwise
 bool containsDotDot(string& s) {
 	return (s.find("..") != string::npos);
 }
 
-
+//returns true if `exeName` is the name of a file in the current working directory and ends in `.exe` (all executables must end in `.exe`), false otherwise.
 bool isExecutable(string& exeName) {
 	vector<string> fileNames;
 
@@ -115,23 +117,32 @@ bool isExecutable(string& exeName) {
 	return false;
 }
 
+//returns true if `path` is a valid path that starts from home.dir.
 bool isValidPath(string& path) {
 	return fs::exists(rootPath + path);
 }
 
-
+//this function adds `confinedFile` to the Executable object in executables whose name is exeName.
+//if there is no exeName in the current working directory print error and do nothing
+//if there is no Executable object in executables named exeName, but there is an exeName in the current working directory, then add a new Executable named exeName to executables
 void addPermisionToExecutable(string& exeName, string& confinedFile) {
+
+	if (!isExecutable(exeName)) {
+		cout << "there is no executable in the current working directory named " << exeName << endl;
+		return;
+	}
+
 	for (size_t i=0; i<executables.size(); ++i) {
 		if (executables[i]->name == exeName) {
 
 			//if there already is a confined file with the same path, then replace it
-			for (size_t j=0; j<executables[i]->confinedFiles.size(); ++j) {
-				if (executables[i]->confinedFiles[j].substr(0, executables[i]->confinedFiles[j].size() - 4) == confinedFile.substr(0, confinedFile.size() - 4)) {
-					executables[i]->confinedFiles[j] = confinedFile;
+			for (size_t j=0; j<executables[i]->permissions.size(); ++j) {
+				if (executables[i]->permissions[j].substr(0, executables[i]->permissions[j].size() - 4) == confinedFile.substr(0, confinedFile.size() - 4)) {
+					executables[i]->permissions[j] = confinedFile;
 					return;
 				}
 			}
-			executables[i]->confinedFiles.push_back(confinedFile);
+			executables[i]->permissions.push_back(confinedFile);
 			return;
 		}
 	}
@@ -139,13 +150,13 @@ void addPermisionToExecutable(string& exeName, string& confinedFile) {
 	//if you reach here then there is no such exe, so add it
 	Executable* newExe = new Executable;
 	newExe->name = exeName;
-	newExe->confinedFiles.push_back(confinedFile);
+	newExe->permissions.push_back(confinedFile);
 	executables.push_back(newExe);
 }
 
 
 
-
+//this function executes cd with the given args
 void executeCD(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage cd: `cd [directory]`" << endl;
@@ -176,15 +187,18 @@ void executeCD(vector<string>& args) {
     updateCWD();
 }
 
+//this function executes pwd with the given args
 void executePWD() {
 	updateCWD();
 	cout << cwd << endl;
 }
 
+//this function executes ls with the given args
 void executeLS() {
 	system("ls");
 }
 
+//this function executes rm with the given args (but here, rm only removes files)
 void executeRM(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage rm: `rm [file]`" << endl;
@@ -194,6 +208,7 @@ void executeRM(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function executes rm -r with the given args (meaning it only removes directories)
 void executeRMDIR(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage rmdir: `rm [file]`" << endl;
@@ -203,6 +218,7 @@ void executeRMDIR(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function executes cp with the given args (but it only works for copying files)
 void executeCPFILE(vector<string>& args) {
 	if (args.size() != 3) {
 		cout << "usage cpfile: `cpfile [file] [destination]`" << endl;
@@ -234,6 +250,7 @@ void executeCPFILE(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function executes cp -r with the given args (meaning it only copies directories)
 void executeCPDIR(vector<string>& args) {
 	if (args.size() != 3) {
 		cout << "usage cpdir: `cpdir [directory] [destination]`" << endl;
@@ -265,6 +282,7 @@ void executeCPDIR(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function executes mv with the given args
 void executeMV(vector<string>& args) {
 	if (args.size() != 3) {
 		cout << "usage mv: `mv [file] [directory]`" << endl;
@@ -296,6 +314,7 @@ void executeMV(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function executes mkdir with the given args, but you can't make a directory called "home.dir"
 void executeMKDIR(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage mkdir: `mkdir [directory]`" << endl;
@@ -313,6 +332,7 @@ void executeMKDIR(vector<string>& args) {
 	system(command.c_str());
 }
 
+//this function pretends to run the program by printing messages to the screen
 void executeRUN(vector<string>& args) {
 	if (args.size() < 2) {
 		cout << "usage run: `run [executable name] file1(xx),file2(xx),file3(xx)...` or `run [executable]`" << endl;
@@ -338,11 +358,11 @@ void executeRUN(vector<string>& args) {
 	}
 
 	//this contains the file names of the files to which we are restring the executable
-	vector<string> confinedFiles = splitStringByChar(args[2], ',');
+	vector<string> permissions = splitStringByChar(args[2], ',');
 	
-	//all file names in confinedFiles should be absolute paths (for now), and must end in the permissions (ie (01), (10), (11))
-	for (size_t i=0; i<confinedFiles.size(); ++i) {
-		string confinedFile = confinedFiles[i];
+	//all file names in permissions should be absolute paths (for now), and must end in the permissions (ie (01), (10), (11))
+	for (size_t i=0; i<permissions.size(); ++i) {
+		string confinedFile = permissions[i];
 
 		//it must contain (xx)
 		if (confinedFile.size() <= 4) {
@@ -370,6 +390,8 @@ void executeRUN(vector<string>& args) {
 	cout << "running " << exeName << "!" << endl;
 }
 
+
+//this function disables the given peripheral
 void executeDISABLE(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage disable: `disable [peripheral]`" << endl;
@@ -384,24 +406,32 @@ void executeDISABLE(vector<string>& args) {
 	cout << args[1] << " disabled" << endl;
 }
 
+
+//this function sets the permissions of the given executable to the given permission
+//args must contain {"setperms", "program.exe", "path1(xx),path2(xx),path3(xx),..."} where (xx) is (00), (01), (10), or (11)
 void executeSETPERMS(vector<string>& args) {
 	if (args.size() != 3) {
-		cout << "usage setperms: `setperms [executable] file1(xx),file2(xx),file3(xx)..." << endl;
+		cout << "usage setperms: `setperms [executable] file1(xx),file2(xx),file3(xx)...`" << endl;
 		return;
 	}
 
 	string exeName = args[1];
 
-	//this contains the file names of the files to which we are restring the executable
-	vector<string> confinedFiles = splitStringByChar(args[2], ',');
+	if (!isExecutable(exeName)) {
+		cout << exeName << " is not an executable in the current working directory" << endl;
+		return; 
+	}
 
-	//all file names in confinedFiles should be absolute paths (for now), and must end in the permissions (ie (01), (10), (11))
-	for (size_t i=0; i<confinedFiles.size(); ++i) {
-		string confinedFile = confinedFiles[i];
+	//this contains the file names of the files to which we are restricting the executable
+	vector<string> permissions = splitStringByChar(args[2], ',');
+
+	//all file names in permissions should be absolute paths, and must end in the permissions (ie (00), (01), (10), (11))
+	for (size_t i=0; i<permissions.size(); ++i) {
+		string confinedFile = permissions[i];
 
 		//it must contain (xx)
 		if (confinedFile.size() <= 4) {
-			cout << confinedFile << " is too short; confined files must contain (01), (10), (11)" << endl;
+			cout << confinedFile << " is too short; confined files must contain (00), (01), (10), or (11)" << endl;
 			return;
 		}
 
@@ -413,7 +443,7 @@ void executeSETPERMS(vector<string>& args) {
 			return;
 		}
 
-		if (permission != "(01)" && permission != "(10)" && permission != "(11)") {
+		if (permission != "(00)" && permission != "(01)" && permission != "(10)" && permission != "(11)") {
 			cout << confinedFile << " has an invalid permission; permissions are either (01), (10), (11)" << endl;
 			return;
 		}
@@ -422,6 +452,7 @@ void executeSETPERMS(vector<string>& args) {
 	}
 }
 
+//this functions shows the permissions of the given executable
 void executeSHOWPERMS(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage showperms: `showperms [executable]`" << endl;
@@ -439,8 +470,8 @@ void executeSHOWPERMS(vector<string>& args) {
 	for (size_t i=0; i<executables.size(); ++i) {
 		if (executables[i]->name == exeName) {
 			//print out the confined files
-			for (size_t j=0; j<executables[i]->confinedFiles.size(); ++j) {
-				cout << executables[i]->confinedFiles[j] << endl;
+			for (size_t j=0; j<executables[i]->permissions.size(); ++j) {
+				cout << executables[i]->permissions[j] << endl;
 			}
 			return;
 		}
@@ -449,6 +480,8 @@ void executeSHOWPERMS(vector<string>& args) {
 	cout << exeName << " has no restrictions" << endl;
 }
 
+
+//this function clears all the permissions of the given executable
 void executeCLEARPERMS(vector<string>& args) {
 	if (args.size() != 2) {
 		cout << "usage clearperms: `clearperms [executable]`" << endl;
@@ -459,7 +492,7 @@ void executeCLEARPERMS(vector<string>& args) {
 
 	for (int i=0; i<executables.size(); ++i) {
 		if (executables[i]->name == exeName) {
-			executables[i]->confinedFiles.clear();
+			executables[i]->permissions.clear();
 			return;
 		}
 	}
@@ -467,6 +500,24 @@ void executeCLEARPERMS(vector<string>& args) {
 	cout << exeName << " is not an executable" << endl;
 }
 
+
+//Alec
+void executeENABLE(vector<string>& args) {
+
+}
+
+//Jospeh
+void executeINSERTED(vector<string>& args) {
+	
+}
+
+//Niko and Nirav
+void executeSETPPERMS(vector<string>& args) {
+
+}
+
+
+//this function decides what command is attempted to be run and calls the corresponding function
 void parseCommand(const string& command) {
 	vector<string> args;
 	split(command, args);
@@ -551,14 +602,18 @@ void parseCommand(const string& command) {
 	}
 
 	if (args[0] == "enable") {
-
+		executeENABLE(args);
 	}
 
-	if (args[0] == "setperp") {
-		
+	if (args[0] == "setpperms") {
+		executeSETPPERMS(args);
+		return;
 	}
 
-	
+	if (args[0] == "inserted") {
+		executeINSERTED(args);
+		return;
+	}
 
 	cout << "command not recognized" << endl;
 }
@@ -568,7 +623,7 @@ void parseCommand(const string& command) {
 int main() {
 	string command;
 
-	cout << "Welcome to the MoonCluster launcher. Written by Nicholas Belotserkovskiy." << endl << "\"One doesn't discover new lands without consenting to lose sight, for a very long time, of the shore.\" -Andre Gide" << endl;
+	cout << "Welcome to the shell module." << endl;
 	cout << "type `help` for a list of supported commands" << endl;
 
 	rootPath = std::filesystem::current_path().string();
