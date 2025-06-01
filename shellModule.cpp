@@ -538,21 +538,31 @@ void executeENABLE(vector<string>& args) {
 	// fill in all the other cases
 }
 
-//Jospeh
+//Joseph
+//This function implementation is based on the assumption that the arguments given
+//will only contain the command to run and the file to run which will result in a size of 2
+//It also gives the users their current permissions that are required and alloted to their file
 void executeINSERTING(vector<string>& args) {
-	//`inserting textEditor.exe`
+	//Checks the size of the argument given if it is not 2 it tells the user the expected size and returns
+	if (args.size() != 2){
+		cout << "Invalid usage size of 2 expected instead recieved" + args.size() << endl;
+		return;
+	}
 
 	string exeName = args[1];
 
-	for (int i=0; i<executables.size(); ++i) {
+	for (int i=0; i < executables.size(); i++) {
 		if (exeName == executables[i]->name) {
-			cout << "valid executable being inserted" << endl;
-
+			cout << "Valid executable inserted" << endl;
+			cout << "The current permisions of the inserted file are as follows:" << endl;
+			for (string& perms : executables[i] -> permissions){
+				cout << perms << endl;
+			}
+			return;
 		}
-
 	}
 
-	cout << "not a known executable" << endl;
+	cout << "Invalid executable" << endl;
 
 }
 
