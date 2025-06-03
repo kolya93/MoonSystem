@@ -8,6 +8,7 @@
 #include <unistd.h>  // for sleep()
 #include <cstdlib>  // for system()
 #include <filesystem>
+#include <map>
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -15,7 +16,8 @@ class Executable {
 public:
 	string name;
 	vector<string> permissions;
-	bool monitor;
+	std::map<string, bool> hardware_permissions; 
+	/*bool monitor;
 	bool camera;
 	bool microphone;
 	bool speaker;
@@ -23,7 +25,7 @@ public:
 	bool keyboard;
 	bool trackpad;
 	bool network;
-	bool gps;
+	bool gps;*/
 };
 
 string rootPath;
@@ -503,6 +505,10 @@ void executeSHOWPERMS(vector<string>& args) {
 		}
 	}
 
+	//TODO NIKO:
+	//print the peripheral permissions of the given executable
+
+
 	cout << exeName << " has no restrictions" << endl;
 }
 
@@ -527,21 +533,60 @@ void executeCLEARPERMS(vector<string>& args) {
 }
 
 
-//Alec
-// `enable [peripheral]` where peripheral is one of: "monitor", "camera", "microphone", "speaker", "headphonejack", "keyboard", "trackpad", "network", "gps"
+
+
 void executeENABLE(vector<string>& args) {
 	if (args[1] == "monitor") {
 		cout << "monitor enabled" << endl;
 		monitor = true;
 		return;
 	}
-	// fill in all the other cases
+	if (args[1] == "camera") {
+		cout << "camera enabled" << endl;
+		camera = true;
+		return;
+	}
+	if (args[1] == "microphone") {
+		cout << "microphone enabled" << endl;
+		microphone = true;
+		return;
+	}
+	if (args[1] == "speaker") {
+		cout << "speaker enabled" << endl;
+		speaker = true;
+		return;
+	}
+	if (args[1] == "headphonejack") {
+		cout << "headphonejack enabled" << endl;
+		headphonejack = true;
+		return;
+	}
+	if (args[1] == "keyboard") {
+		cout << "keyboard enabled" << endl;
+		keyboard = true;
+		return;
+	}
+	if (args[1] == "trackpad") {
+		cout << "trackpad enabled" << endl;
+		trackpad = true;
+		return;
+	}
+	if (args[1] == "network") {
+		cout << "network enabled" << endl;
+		network = true;
+		return;
+	}
+	if (args[1] == "gps") {
+		cout << "gps enabled" << endl;
+		gps = true;
+		return;
+	}
+
+	cout << "unknown peripheral: " << args[1] << endl;
 }
 
-//Joseph
-//This function implementation is based on the assumption that the arguments given
-//will only contain the command to run and the file to run which will result in a size of 2
-//It also gives the users their current permissions that are required and alloted to their file
+
+
 void executeINSERTING(vector<string>& args) {
 	//Checks the size of the argument given if it is not 2 it tells the user the expected size and returns
 	if (args.size() != 2){
@@ -559,6 +604,11 @@ void executeINSERTING(vector<string>& args) {
 				cout << perms << endl;
 			}
 			return;
+
+
+			//TODO NIKO:
+			//print the peripheral permissions of the given executable
+	
 		}
 	}
 
@@ -566,26 +616,53 @@ void executeINSERTING(vector<string>& args) {
 
 }
 
-//Niko and Nirav
+	
+
 void executeSETPPERMS(vector<string>& args) {
-	if (args.size() != 3) {
+	if (args.size() != 4) {
 		cout << "usage error" << endl;
 		return;
 	}
+	if(args[3] != "enable" && args[3] != "disable"){
+		cerr << "usage error. args[0] must contain either \"enable\" or \"disable\"." << endl;
+		return;
+	}
 
-	//we expect args[1] to be the executable name, and args[2] to be the permissions
+	//we expect args[0] to be enable or disable, args[1] to be the executable name, and args[2] to be the permissions
+	string command = args[0];
 	string exeName = args[1];
 	string permissionsString = args[2];
 
 	//permissionsString should be "mouse,network,microphone,..."
 
 	vector<string> permissions = splitStringByChar(permissionsString, ',');
-
-
-	for (int i=0; i<executables.size(); ++i) {
-		if (executables[i]->name = exeName) {
-
+	for(int i = 0; i < permissions.size(); ++i){
+		if(permissions[i] != "monitor" && permissions[i] != "camera" && permissions[i] != "microphone" && permissions[i] != "speaker" && permissions[i] != "headphonejack" && permissions[i] != "keyboard" && permissions[i] != "trackpad" && permissions[i] != "network" && permissions[i] != "gps"){
+			cerr << "Incorrect usage: args[2] must contain any of: monitor, camera, microphone, speaker, headphonejack, keyboard, trackpad, network, gps\nFor example, if you would like to enable the camera, the microphone, and the speaker, then args[2] should contain \"camera,microphone,speaker\" in any order. It MUST be all lowercase." << endl;
+			return;
 		}
+	}
+
+
+
+	if(command == "enable"){
+		for (int i=0; i<executables.size(); ++i) {
+			if (executables[i]->name == exeName) {
+				for(int i = 0; i < permissions.size(); ++i){
+					executables[i]->hardware_permissions[permissions[i]] = true;
+				}
+			}
+		}
+	}
+	else{
+		for (int i=0; i<executables.size(); ++i) {
+			if (executables[i]->name == exeName) {
+				for(int i = 0; i < permissions.size(); ++i){
+					executables[i]->hardware_permissions[permissions[i]] = false;
+				}
+			}
+		}
+
 	}
 }
 
@@ -696,15 +773,15 @@ void parseCommand(const string& command) {
 int main() {
 	string command;
 
-	Executable textEditor = new Executable();
-	textEditor.name = "textEditor.exe";
+	Executable* textEditor = new Executable();
+	textEditor->name = "textEditor.exe";
 
 
-	Executable tetris = new Executable();
-	tetris.name = "tetris.exe";
+	Executable* tetris = new Executable();
+	tetris->name = "tetris.exe";
 
-	executables.push_back(&textEditor);
-	executables.push_back(&tetris);
+	executables.push_back(textEditor);
+	executables.push_back(tetris);
 
 
 	cout << "Welcome to the shell module." << endl;
