@@ -15,7 +15,8 @@ class Executable {
 public:
 	string name;
 	vector<string> permissions;
-	bool monitor;
+	std::map<string, bool> hardware_permissions; 
+	/*bool monitor;
 	bool camera;
 	bool microphone;
 	bool speaker;
@@ -23,7 +24,7 @@ public:
 	bool keyboard;
 	bool trackpad;
 	bool network;
-	bool gps;
+	bool gps;*/
 };
 
 string rootPath;
@@ -562,20 +563,46 @@ void executeSETPPERMS(vector<string>& args) {
 		cout << "usage error" << endl;
 		return;
 	}
+	if(args[0] != "enable" && args[0] != "disable"){
+		cerr << "usage error. args[0] must contain either \"enable\" or \"disable\"."
+		return;
+	}
 
-	//we expect args[1] to be the executable name, and args[2] to be the permissions
+	//we expect args[0] to be enable or disable, args[1] to be the executable name, and args[2] to be the permissions
+	string command = args[0];
 	string exeName = args[1];
 	string permissionsString = args[2];
 
 	//permissionsString should be "mouse,network,microphone,..."
 
 	vector<string> permissions = splitStringByChar(permissionsString, ',');
-
-
-	for (int i=0; i<executables.size(); ++i) {
-		if (executables[i]->name = exeName) {
-
+	for(int i = 0; i < permissions.size(); ++i){
+		if(permissions[i] != "monitor" && permissions[i] != "camera" && permissions[i] != "microphone" && permissions[i] != "speaker" && permissions[i] != "headphonejack" && permissions[i] != "keyboard" && permissions[i] != "trackpad" && permissions[i] != "network" && permissions[i] != "gps"){
+			cerr << "Incorrect usage: args[2] must contain any of: monitor, camera, microphone, speaker, headphonejack, keyboard, trackpad, network, gps\nFor example, if you would like to enable the camera, the microphone, and the speaker, then args[2] should contain \"camera,microphone,speaker\" in any order. It MUST be all lowercase."
+			return;
 		}
+	}
+
+
+
+	if(command == "enable"){
+		for (int i=0; i<executables.size(); ++i) {
+			if (executables[i]->name == exeName) {
+				for(int i = 0; i < permissions.size(); ++i){
+					executables[i]->hardware_permissions[permissions[i]] = true;
+				}
+			}
+		}
+	}
+	else{
+		for (int i=0; i<executables.size(); ++i) {
+			if (executables[i]->name == exeName) {
+				for(int i = 0; i < permissions.size(); ++i){
+					executables[i]->hardware_permissions[permissions[i]] = false;
+				}
+			}
+		}
+
 	}
 }
 
