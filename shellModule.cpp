@@ -535,7 +535,48 @@ void executeENABLE(vector<string>& args) {
 		monitor = true;
 		return;
 	}
-	// fill in all the other cases
+	if (args[1] == "camera") {
+		cout << "camera enabled" << endl;
+		camera = true;
+		return;
+	}
+	if (args[1] == "microphone") {
+		cout << "microphone enabled" << endl;
+		microphone = true;
+		return;
+	}
+	if (args[1] == "speaker") {
+		cout << "speaker enabled" << endl;
+		speaker = true;
+		return;
+	}
+	if (args[1] == "headphonejack") {
+		cout << "headphonejack enabled" << endl;
+		headphonejack = true;
+		return;
+	}
+	if (args[1] == "keyboard") {
+		cout << "keyboard enabled" << endl;
+		keyboard = true;
+		return;
+	}
+	if (args[1] == "trackpad") {
+		cout << "trackpad enabled" << endl;
+		trackpad = true;
+		return;
+	}
+	if (args[1] == "network") {
+		cout << "network enabled" << endl;
+		network = true;
+		return;
+	}
+	if (args[1] == "gps") {
+		cout << "gps enabled" << endl;
+		gps = true;
+		return;
+	}
+
+	cout << "unknown peripheral: " << args[1] << endl;
 }
 
 //Jospeh
