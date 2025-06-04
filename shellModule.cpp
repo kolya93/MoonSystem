@@ -501,6 +501,13 @@ void executeSHOWPERMS(vector<string>& args) {
 			for (size_t j=0; j<executables[i]->permissions.size(); ++j) {
 				cout << executables[i]->permissions[j] << endl;
 			}
+
+			std::map::iterator permsIt = (executables[i]->hardware_permissions).begin();
+			while (permsIt != (executables[i]->hardware_permissions).end()) {
+				cout << permsIt->first << ": " < perms->second << endl;
+				permsIt++;
+			}
+
 			return;
 		}
 	}
@@ -603,12 +610,17 @@ void executeINSERTING(vector<string>& args) {
 			for (string& perms : executables[i] -> permissions){
 				cout << perms << endl;
 			}
-			return;
-
 
 			//TODO NIKO:
 			//print the peripheral permissions of the given executable
-	
+
+			std::map::iterator permsIt = (executables[i]->hardware_permissions).begin();
+			while (permsIt != (executables[i]->hardware_permissions).end()) {
+				cout << permsIt->first << ": " < perms->second << endl;
+				permsIt++;
+			}
+
+			return;
 		}
 	}
 
