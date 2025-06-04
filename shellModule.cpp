@@ -17,6 +17,25 @@ public:
 	string name;
 	vector<string> permissions;
 	std::map<string, bool> hardware_permissions; 
+
+	Executable(string name) {
+		this->name = name;
+		hardware_permissions = {
+			{"monitor", false},
+			{"camera", false},
+			{"microphone", false},
+			{"speaker", false},
+			{"headphonejack", false},
+			{"keyboard", false},
+			{"trackpad", false},
+			{"network", false},
+			{"gps", false}
+		};
+	}
+
+	Executable() {
+
+	}
 	/*bool monitor;
 	bool camera;
 	bool microphone;
@@ -496,11 +515,20 @@ void executeSHOWPERMS(vector<string>& args) {
 
 	//find it in `executables`
 	for (size_t i=0; i<executables.size(); ++i) {
+
+		
 		if (executables[i]->name == exeName) {
 			//print out the confined files
 			for (size_t j=0; j<executables[i]->permissions.size(); ++j) {
 				cout << executables[i]->permissions[j] << endl;
 			}
+
+			map<string, bool>::iterator permsIt = executables[i]->hardware_permissions.begin();
+			while (permsIt != executables[i]->hardware_permissions.end()) {
+				cout << permsIt->first << ": " << permsIt->second << endl;
+				permsIt++;
+			}
+
 			return;
 		}
 	}
@@ -511,7 +539,6 @@ void executeSHOWPERMS(vector<string>& args) {
 
 	cout << exeName << " has no restrictions" << endl;
 }
-
 
 //this function clears all the permissions of the given executable
 void executeCLEARPERMS(vector<string>& args) {
@@ -603,12 +630,17 @@ void executeINSERTING(vector<string>& args) {
 			for (string& perms : executables[i] -> permissions){
 				cout << perms << endl;
 			}
-			return;
-
 
 			//TODO NIKO:
 			//print the peripheral permissions of the given executable
-	
+
+			map<string, bool>::iterator permsIt = (executables[i]->hardware_permissions).begin();
+			while (permsIt != (executables[i]->hardware_permissions).end()) {
+				cout << permsIt->first << ": " << permsIt->second << endl;
+				permsIt++;
+			}
+
+			return;
 		}
 	}
 
@@ -629,7 +661,7 @@ void executeSETPPERMS(vector<string>& args) {
 	}
 
 	//we expect args[0] to be enable or disable, args[1] to be the executable name, and args[2] to be the permissions
-	string command = args[0];
+	string command = args[3];
 	string exeName = args[1];
 	string permissionsString = args[2];
 
@@ -647,8 +679,10 @@ void executeSETPPERMS(vector<string>& args) {
 
 	if(command == "enable"){
 		for (int i=0; i<executables.size(); ++i) {
+
 			if (executables[i]->name == exeName) {
 				for(int i = 0; i < permissions.size(); ++i){
+					cout << permissions[i] << endl;
 					executables[i]->hardware_permissions[permissions[i]] = true;
 				}
 			}
@@ -773,12 +807,8 @@ void parseCommand(const string& command) {
 int main() {
 	string command;
 
-	Executable* textEditor = new Executable();
-	textEditor->name = "textEditor.exe";
-
-
-	Executable* tetris = new Executable();
-	tetris->name = "tetris.exe";
+	Executable* textEditor = new Executable("tetris.exe");
+	Executable* tetris = new Executable("tetris.exe");
 
 	executables.push_back(textEditor);
 	executables.push_back(tetris);
