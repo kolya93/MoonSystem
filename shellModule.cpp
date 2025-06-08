@@ -166,7 +166,7 @@ bool isValidPath(string& path) {
 //this function adds `confinedFile` to the Executable object in executables whose name is exeName.
 //if there is no exeName in the current working directory print error and do nothing
 //if there is no Executable object in executables named exeName, but there is an exeName in the current working directory, then add a new Executable named exeName to executables
-void addPermisionToExecutable(string& exeName, string& confinedFile) {
+void addPermissionToExecutable(string& exeName, string& confinedFile) {
 
 	if (!isExecutable(exeName)) {
 		cout << "there is no executable in the current working directory named " << exeName << endl;
@@ -495,7 +495,7 @@ void executeSETPERMS(vector<string>& args) {
 			return;
 		}
 
-		addPermisionToExecutable(exeName, confinedFile);
+		addPermissionToExecutable(exeName, confinedFile);
 	}
 }
 
@@ -681,9 +681,8 @@ void executeSETPPERMS(vector<string>& args) {
 		for (int i=0; i<executables.size(); ++i) {
 
 			if (executables[i]->name == exeName) {
-				for(int i = 0; i < permissions.size(); ++i){
-					cout << permissions[i] << endl;
-					executables[i]->hardware_permissions[permissions[i]] = true;
+				for(int j = 0; j < permissions.size(); ++j){
+					executables[i]->hardware_permissions[permissions[j]] = true;
 				}
 			}
 		}
@@ -691,8 +690,8 @@ void executeSETPPERMS(vector<string>& args) {
 	else{
 		for (int i=0; i<executables.size(); ++i) {
 			if (executables[i]->name == exeName) {
-				for(int i = 0; i < permissions.size(); ++i){
-					executables[i]->hardware_permissions[permissions[i]] = false;
+				for(int j = 0; j < permissions.size(); ++j){
+					executables[i]->hardware_permissions[permissions[j]] = false;
 				}
 			}
 		}
@@ -710,7 +709,7 @@ void parseCommand(const string& command) {
 		return;
 
 	if (args[0] == "help") {
-		cout << "cd\npwd\nls\nrm\nrmdir\ncp\nmv\nmkdir\nrun\ndisable\nsetperms\nshowperms\n";
+		cout << "cd\npwd\nls\nrm\nrmdir\ncp\nmv\nmkdir\ninserting\ndisable\nsetperms\nsetpperms\nshowperms\n";
 		return;
 	}
 
@@ -755,14 +754,8 @@ void parseCommand(const string& command) {
 	}
 	
 	if (args[0] == "mkdir") {
-		//cannot make a directory called `home`
 		executeMKDIR(args);
 		return;		
-	}
-
-	if (args[0] == "run") {
-		executeRUN(args);
-		return;
 	}
 	
 	if (args[0] == "disable") {
@@ -807,7 +800,7 @@ void parseCommand(const string& command) {
 int main() {
 	string command;
 
-	Executable* textEditor = new Executable("tetris.exe");
+	Executable* textEditor = new Executable("textEditor.exe");
 	Executable* tetris = new Executable("tetris.exe");
 
 	executables.push_back(textEditor);
@@ -825,6 +818,8 @@ int main() {
         std::cerr << "Failed to change directory to home.dir" << std::endl;
 
     updateCWD();
+
+    executables[0]->hardware_permissions["fuck"] = true;
 
 	while (true) {
 		cout << ">";
